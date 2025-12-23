@@ -226,6 +226,104 @@ springdoc.swagger-ui.path=/swagger-ui.html
 
 Se o programa COBOL não estiver compilado ou disponível, o sistema automaticamente usa um modo de simulação que processa as transações sem executar o programa COBOL real. Isso permite testar a aplicação Java mesmo sem ter o COBOL instalado.
 
+## Testes
+
+O projeto inclui testes automatizados usando JUnit 5 e Spring Boot Test.
+
+### Executando os Testes
+
+Para executar todos os testes:
+
+```bash
+mvn test
+```
+
+Para executar testes específicos:
+
+```bash
+# Executar apenas testes do controller
+mvn test -Dtest=TransactionControllerTest
+
+# Executar com cobertura de código (requer plugin jacoco)
+mvn clean test jacoco:report
+```
+
+Para executar testes durante o build (sem executar a aplicação):
+
+```bash
+mvn clean package
+```
+
+### Testes Disponíveis
+
+O projeto inclui os seguintes testes:
+
+#### TransactionControllerTest
+
+Testes de integração para o controller de transações:
+
+- **testProcessCreditTransaction**: Testa o processamento de uma transação de crédito
+  - Valida que a transação é processada com sucesso
+  - Verifica a existência do transactionId e status na resposta
+  
+- **testProcessDebitTransaction**: Testa o processamento de uma transação de débito
+  - Valida que a transação é processada com sucesso
+  - Verifica a existência do transactionId na resposta
+  
+- **testInvalidTransactionType**: Testa validação de tipo de transação inválido
+  - Verifica que requisições com tipo inválido retornam status 400 (Bad Request)
+
+### Estrutura de Testes
+
+```
+src/test/java/com/example/coboljava/
+└── TransactionControllerTest.java
+```
+
+### Executando Testes Individuais
+
+Você pode executar testes individuais usando sua IDE ou via linha de comando:
+
+```bash
+# Executar um teste específico
+mvn test -Dtest=TransactionControllerTest#testProcessCreditTransaction
+```
+
+### Cobertura de Testes
+
+Para verificar a cobertura de testes, você pode usar ferramentas como:
+
+- **JaCoCo**: Plugin Maven para análise de cobertura
+- **IntelliJ IDEA**: Ferramenta integrada de cobertura
+- **Eclipse**: EclEmma plugin
+
+### Adicionando Novos Testes
+
+Para adicionar novos testes:
+
+1. Crie uma classe de teste na pasta `src/test/java`
+2. Use as anotações `@SpringBootTest` e `@AutoConfigureMockMvc`
+3. Injete `MockMvc` para testar endpoints REST
+4. Use `@Test` do JUnit 5 para marcar métodos de teste
+
+Exemplo:
+
+```java
+@SpringBootTest
+@AutoConfigureMockMvc
+class MyServiceTest {
+    
+    @Autowired
+    private MockMvc mockMvc;
+    
+    @Test
+    void testMyEndpoint() throws Exception {
+        mockMvc.perform(get("/api/myendpoint"))
+            .andExpect(status().isOk());
+    }
+}
+```
+
 ## Tecnologias Utilizadas
 
 - **Spring Boot 3.2.0** - Framework de aplicação
